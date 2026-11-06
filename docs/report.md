@@ -197,7 +197,7 @@ Likely reasons for the gaps, in estimated order of importance. Only the second a
 4. **Less training data.** This work trains on 80% of engines, with early stopping. The authors use all of them for a fixed number of epochs.
 5. **Fewer repeats and a different framework.** Five seeds rather than ten, PyTorch rather than Keras 2.2.2, and left padding rather than spline resampling.
 
-The FD001 and FD004 results here are close to the paper in size. The ordering of models is what fails to reproduce reliably.
+The FD001 and FD004 results here are close to the paper in size. At dropout 0.5 the order of the four models matches the paper exactly on FD004, and the top two swap on FD001. At dropout 0.2 that order no longer holds on either subset.
 
 **Differences between the paper and the authors' code**
 
