@@ -1,0 +1,43 @@
+{
+  "subset": "FD001",
+  "samples": 32,
+  "steps": 1500,
+  "models": {
+    "lstm_last": {
+      "first_loss": 0.42304864525794983,
+      "final_loss": 4.979152436135337e-06,
+      "final_rmse_cycles": 0.2900821886477817,
+      "passed": true
+    },
+    "lstm_flatten": {
+      "first_loss": 0.23086649179458618,
+      "final_loss": 7.084834292587355e-15,
+      "final_rmse_cycles": 1.0942289501961017e-05,
+      "passed": true
+    },
+    "lstm_attention": {
+      "first_loss": 0.506361722946167,
+      "final_loss": 1.0617083717079367e-05,
+      "final_rmse_cycles": 0.4235902676155831,
+      "passed": true
+    },
+    "lstm_fusion": {
+      "first_loss": 0.7962242960929871,
+      "final_loss": 8.448655186912846e-13,
+      "final_rmse_cycles": 0.00011949153637761425,
+      "passed": true
+    },
+    "lstm_attention_fusion": {
+      "first_loss": 2.0320491790771484,
+      "final_loss": 6.933321117230662e-08,
+      "final_rmse_cycles": 0.034230560451327434,
+      "passed": true
+    },
+    "cnn_lstm": {
+      "first_loss": 0.5038260817527771,
+      "final_loss": 5.482834780808077e-14,
+      "final_rmse_cycles": 3.0440089979442652e-05,
+      "passed": true
+    }
+  }
+}

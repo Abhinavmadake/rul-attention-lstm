@@ -1,0 +1,4 @@
+dropout02: "Dropout 0.2, the value in the authors' code, instead of the paper's 0.5"
+cap125: "RUL cap 125, a common default, instead of the authors' 130 and 150"
+percondition: "Min-max per operating condition, a common practice, instead of global min-max"
+capalt: "RUL cap 150 on FD002 and 130 on FD003, borrowed from the authors' FD004 and FD001 values, instead of the default 125"

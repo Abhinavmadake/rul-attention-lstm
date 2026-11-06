@@ -1,0 +1,25 @@
+{
+  "subset": "FD003",
+  "model": "lstm_attention_fusion",
+  "seed": 44,
+  "tag": "main",
+  "device": "cpu",
+  "parameters": 90661,
+  "best_val_rmse": 12.994169358641937,
+  "best_epoch": 27,
+  "epochs_run": 42,
+  "train_seconds": 101.89688801765442,
+  "cap": 125.0,
+  "test": {
+    "uncapped": {
+      "rmse": 15.796491866885649,
+      "score": 413.2460694767758,
+      "mae": 12.696393699645997
+    },
+    "capped": {
+      "rmse": 13.867101689753815,
+      "score": 358.6160220449451,
+      "mae": 11.136393699645996
+    }
+  }
+}

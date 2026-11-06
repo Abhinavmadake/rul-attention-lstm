@@ -1,0 +1,25 @@
+{
+  "subset": "FD004",
+  "model": "lstm_last",
+  "seed": 45,
+  "tag": "dropout02",
+  "device": "cuda",
+  "parameters": 16871,
+  "best_val_rmse": 24.13407268249124,
+  "best_epoch": 19,
+  "epochs_run": 34,
+  "train_seconds": 81.2322256565094,
+  "cap": 150.0,
+  "test": {
+    "uncapped": {
+      "rmse": 28.384271342487793,
+      "score": 8979.567163153604,
+      "mae": 21.88679788958642
+    },
+    "capped": {
+      "rmse": 23.901692879161455,
+      "score": 6532.9307247301,
+      "mae": 18.600507567005774
+    }
+  }
+}

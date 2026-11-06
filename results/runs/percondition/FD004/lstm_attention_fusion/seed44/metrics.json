@@ -1,0 +1,25 @@
+{
+  "subset": "FD004",
+  "model": "lstm_attention_fusion",
+  "seed": 44,
+  "tag": "percondition",
+  "device": "cpu",
+  "parameters": 90661,
+  "best_val_rmse": 21.502589505938506,
+  "best_epoch": 25,
+  "epochs_run": 40,
+  "train_seconds": 215.30662083625793,
+  "cap": 150.0,
+  "test": {
+    "uncapped": {
+      "rmse": 24.814234006194404,
+      "score": 4046.9316830737735,
+      "mae": 19.642818266345607
+    },
+    "capped": {
+      "rmse": 20.49980418482587,
+      "score": 2657.6590177330636,
+      "mae": 16.474770761305287
+    }
+  }
+}

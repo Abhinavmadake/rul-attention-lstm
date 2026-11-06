@@ -1,0 +1,25 @@
+{
+  "subset": "FD001",
+  "model": "lstm_fusion",
+  "seed": 46,
+  "tag": "dropout02",
+  "device": "cpu",
+  "parameters": 17231,
+  "best_val_rmse": 13.591322511228746,
+  "best_epoch": 32,
+  "epochs_run": 47,
+  "train_seconds": 71.11836218833923,
+  "cap": 130.0,
+  "test": {
+    "uncapped": {
+      "rmse": 14.94547667831178,
+      "score": 378.3126661033837,
+      "mae": 10.941424493789674
+    },
+    "capped": {
+      "rmse": 14.077904855854323,
+      "score": 331.3543932901881,
+      "mae": 10.505670709609985
+    }
+  }
+}

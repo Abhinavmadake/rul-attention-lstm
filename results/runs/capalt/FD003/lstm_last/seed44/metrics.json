@@ -1,0 +1,25 @@
+{
+  "subset": "FD003",
+  "model": "lstm_last",
+  "seed": 44,
+  "tag": "capalt",
+  "device": "cpu",
+  "parameters": 16871,
+  "best_val_rmse": 16.04273770155491,
+  "best_epoch": 18,
+  "epochs_run": 33,
+  "train_seconds": 60.24813675880432,
+  "cap": 130.0,
+  "test": {
+    "uncapped": {
+      "rmse": 17.4174744496917,
+      "score": 480.0597963466571,
+      "mae": 14.8648557472229
+    },
+    "capped": {
+      "rmse": 16.34113731117438,
+      "score": 443.1105756193119,
+      "mae": 13.9748557472229
+    }
+  }
+}

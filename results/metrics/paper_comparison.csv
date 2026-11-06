@@ -1,0 +1,11 @@
+subset,model,paper RMSE,"this work RMSE, capped labels",gap (capped),"this work RMSE, official labels",gap (official),paper Score,"this work Score, capped labels","this work Score, official labels",source
+FD001,lstm_last,15.43,14.97 ± 0.62,-0.46,15.87 ± 0.61,0.44,410.6,340.8 ± 21.1,371.9 ± 21.8,"Table IV, Ori-LSTM"
+FD001,lstm_attention,15.27,14.81 ± 0.35,-0.46,15.70 ± 0.29,0.43,362.92,349.0 ± 44.1,378.7 ± 40.7,"Table IV, LSTM-Attention"
+FD001,lstm_fusion,14.81,14.14 ± 0.32,-0.67,15.02 ± 0.29,0.21,360.72,320.9 ± 20.4,358.2 ± 18.4,"Table IV, LSTM+HF"
+FD001,lstm_attention_fusion,14.54,14.44 ± 0.64,-0.1,15.28 ± 0.62,0.74,322.44,336.5 ± 42.1,371.1 ± 37.5,"Table IV, Proposed (Table V prints RMSE 14.53)"
+FD002,lstm_attention_fusion,21.37,17.17 ± 0.35,-4.2,30.19 ± 0.46,8.82,3077.0,1267.9 ± 151.5,23022.3 ± 8120.8,"Authors' code README, not in the paper"
+FD003,lstm_attention_fusion,13.24,12.95 ± 0.63,-0.29,14.76 ± 0.62,1.52,367.0,335.7 ± 46.1,381.6 ± 46.4,"Authors' code README, not in the paper"
+FD004,lstm_last,29.12,25.57 ± 0.77,-3.55,30.07 ± 0.71,0.95,12551.44,5140.6 ± 804.1,8446.9 ± 1128.8,"Table IV, Ori-LSTM"
+FD004,lstm_attention,28.04,24.41 ± 1.16,-3.63,28.96 ± 1.16,0.92,7850.4,4193.1 ± 659.9,6802.0 ± 1077.4,"Table IV, LSTM-Attention"
+FD004,lstm_fusion,27.66,24.32 ± 0.39,-3.34,28.73 ± 0.40,1.07,7812.37,5003.6 ± 713.8,8000.7 ± 910.1,"Table IV, LSTM+HF"
+FD004,lstm_attention_fusion,27.08,24.02 ± 1.17,-3.06,28.32 ± 1.27,1.24,5649.14,4600.1 ± 864.7,7422.0 ± 1569.2,"Table IV, Proposed"

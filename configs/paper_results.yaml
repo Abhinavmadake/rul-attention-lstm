@@ -1,0 +1,14 @@
+FD001:
+  lstm_last: {rmse: 15.43, score: 410.60, source: "Table IV, Ori-LSTM"}
+  lstm_attention: {rmse: 15.27, score: 362.92, source: "Table IV, LSTM-Attention"}
+  lstm_fusion: {rmse: 14.81, score: 360.72, source: "Table IV, LSTM+HF"}
+  lstm_attention_fusion: {rmse: 14.54, score: 322.44, source: "Table IV, Proposed (Table V prints RMSE 14.53)"}
+FD004:
+  lstm_last: {rmse: 29.12, score: 12551.44, source: "Table IV, Ori-LSTM"}
+  lstm_attention: {rmse: 28.04, score: 7850.40, source: "Table IV, LSTM-Attention"}
+  lstm_fusion: {rmse: 27.66, score: 7812.37, source: "Table IV, LSTM+HF"}
+  lstm_attention_fusion: {rmse: 27.08, score: 5649.14, source: "Table IV, Proposed"}
+FD002:
+  lstm_attention_fusion: {rmse: 21.37, score: 3077, source: "Authors' code README, not in the paper"}
+FD003:
+  lstm_attention_fusion: {rmse: 13.24, score: 367, source: "Authors' code README, not in the paper"}

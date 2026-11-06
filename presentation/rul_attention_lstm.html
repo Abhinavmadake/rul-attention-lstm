@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention-Based LSTM for Remaining Useful Life Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--stage-bg:#fff;--slide-bg:#fff;--red:#ff3300;--ink:#000;--mid:#555}
+*{margin:0;padding:0;box-sizing:border-box}
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === SWISS MODERN SYSTEM === */
+body{font-family:Nunito,sans-serif;color:var(--ink)}
+.g{position:absolute;inset:0;background-image:linear-gradient(#f0f0f0 1px,transparent 1px),linear-gradient(90deg,#f0f0f0 1px,transparent 1px);background-size:120px 120px}
+.slide>*{position:absolute}.slide>.g{position:absolute}
+.blk{right:0;top:0;width:600px;height:1080px;background:var(--red)}
+.bigrul{right:48px;bottom:30px;font:800 250px/.85 Archivo;color:#fff;letter-spacing:-.04em}
+.kick{left:120px;top:84px;font:500 28px Archivo;color:var(--red)}
+h1{left:120px;top:240px;width:1080px;font:800 104px/1.02 Archivo;letter-spacing:-.025em}
+h2{left:120px;top:130px;width:1680px;font:800 68px/1.06 Archivo;letter-spacing:-.02em}
+h3{font:800 34px Archivo;margin-bottom:18px}
+.sub{left:120px;top:730px;width:960px;font:400 34px/1.35 Nunito;color:#222}
+.who{left:120px;top:930px;font:600 28px Nunito}
+.pg{right:60px;bottom:40px;font:500 24px Archivo;color:#777;z-index:3}
+.foot{left:120px;top:880px;width:1600px;font:400 30px/1.35 Nunito;color:#333}
+code{font:600 .92em 'JetBrains Mono',monospace}
+.two{left:0;top:0;width:1920px;height:1080px}.col{position:absolute;left:120px;top:320px}
+ul{list-style:none}li{position:relative;font:400 40px/1.3 Nunito;padding:0 0 26px 44px}
+li:before{content:"";position:absolute;left:0;top:18px;width:20px;height:20px;background:var(--red)}
+.stats{left:120px;top:330px;width:1680px;display:flex;gap:40px}.st{flex:1;background:#fff;border:3px solid #000;padding:44px 40px;min-height:400px}
+.st b{display:block;font:800 92px/1 Archivo;letter-spacing:-.03em;margin-bottom:30px}.st span{font:400 32px/1.3 Nunito;display:block}
+.st.hot{background:var(--red);border-color:var(--red);color:#fff}.st.hot b{font-size:76px}
+.four .st b{font-size:84px}
+.tb{left:120px;top:320px;width:1680px}
+table{width:100%;border-collapse:collapse;background:#fff;font:400 34px Nunito}
+th{font:800 28px Archivo;text-align:left;padding:18px 20px;border-bottom:4px solid #000}
+td{padding:17px 20px;border-bottom:1px solid #bbb}small{font-size:24px;color:#666}
+td strong{color:var(--red);font-weight:800}
+.steps{left:120px;top:320px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.step{background:#fff;border:3px solid #000;padding:30px 32px;height:266px}.step em{font:800 34px Archivo;color:var(--red);font-style:normal;display:block}
+.step b{font:800 42px Archivo;display:block;margin:6px 0 10px}.step span{font:400 29px/1.28 Nunito;display:block}
+.arch{left:120px;top:270px;max-width:none;max-height:none}.arch text{font-family:Archivo}.bt{font:800 32px Archivo}.bs{font:400 26px Nunito}
+.eq{left:120px;top:330px;width:1680px;display:flex;flex-direction:column;gap:30px}.eq div{display:flex;align-items:baseline;gap:50px;background:#fff;border:3px solid #000;padding:30px 40px}
+.eq b{font:800 56px Archivo;width:560px;flex:none}.eq span{font:400 34px/1.25 Nunito}
+.panel{position:absolute;background:#fff;border:3px solid #000;padding:36px 40px}.panel b{font:800 42px Archivo;display:block;margin-bottom:14px}.panel p{font:400 34px/1.4 Nunito}.panel .n{margin-top:18px;color:#222;font-size:30px}
+.fig{position:absolute;background:#fff;max-width:none;max-height:none}
+.lg{left:120px;top:262px;display:flex;gap:44px;font:600 30px Nunito}.lg i{display:inline-block;width:26px;height:26px;margin-right:12px;vertical-align:-3px}
+.chart{left:120px;top:330px}.chart svg{max-width:none;max-height:none}.pair{left:120px;top:320px;width:1680px;display:flex;gap:40px}.pair svg{max-width:none;max-height:none}
+.pair h3{margin-bottom:0}svg .v{font:700 26px Nunito;fill:#000}svg .c{font:600 28px Nunito;fill:#000}
+.side{font:400 34px/1.35 Nunito}
+.red{--slide-bg:#ff3300;background:#ff3300}.red ul.big{left:120px;top:330px;width:1600px}.red li{color:#fff;font-size:46px}.red li:before{background:#fff}
+.refs{left:160px;top:310px;width:1600px}.refs li{font:400 32px/1.35 Nunito;padding:0 0 26px 12px}.refs li:before{display:none}
+/* === ENTRANCE === */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1)}
+.slide.visible .reveal{opacity:1;transform:none}
+.static .reveal{transition:none!important}
+/* === EDIT CONTROLS, OUTSIDE THE STAGE === */
+.edit-hotzone{position:fixed;top:0;left:0;width:80px;height:80px;z-index:10000}
+.edit-toggle{position:fixed;top:14px;left:14px;z-index:10001;opacity:0;pointer-events:none;transition:opacity .3s;font:600 15px Nunito;padding:8px 12px;border:2px solid #000;background:#fff;cursor:pointer}
+.edit-toggle.show,.edit-toggle.active{opacity:1;pointer-events:auto}
+</style></head><body><div class="edit-hotzone"></div><button class="edit-toggle" id="editToggle" title="Edit mode (E)">Edit</button>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage"><section class="slide"><div class="g"></div><div class="blk"></div><div class="bigrul reveal">RUL</div>
+<div class="kick reveal" style="top:120px">Deep Learning Lab mini project</div>
+<h1 class="reveal">Attention-Based LSTM for Remaining Useful Life Prediction</h1>
+<p class="sub reveal">A reproduction of Chen et al., IEEE Transactions on Industrial Electronics, 2021, on NASA C-MAPSS</p>
+<p class="who reveal">Abhinav Madake</p></section><section class="slide "><div class="g"></div><div class="kick reveal">Summary</div><h2 class="reveal">Fusion helped. Attention did not do so consistently.</h2><div class="stats">
+<div class="st reveal"><b>4 of 4</b><span>subsets where handcrafted feature fusion lowered RMSE, at the paper's dropout of 0.5</span></div>
+<div class="st reveal"><b>1 of 4</b><span>subsets where attention clearly beat the plain LSTM (FD004)</span></div>
+<div class="st hot reveal"><b>28.32 to 25.01</b><span>FD004 RMSE from per-condition normalization, the largest gain found</span></div></div>
+<p class="foot reveal">220 training runs: 6 models, 4 subsets, 5 seeds, plus sensitivity experiments.</p><div class="pg">2</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Problem</div><h2 class="reveal">Predict how many cycles an engine has left</h2><div class="two"><div class="col" style="width:560px"><ul class="reveal">
+<li>Too early wastes healthy parts</li><li>Too late risks failure in service</li><li>Input: the last 30 cycles of sensor readings</li><li>Output: one number, the RUL</li></ul></div>
+<img class="fig reveal" style="left:720px;top:320px;width:1080px" src="assets/sensor_trends_FD001.png" alt="Sensor readings drifting as failure approaches on three FD001 engines"></div><div class="pg">3</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Data</div><h2 class="reveal">NASA C-MAPSS: four simulated turbofan fleets</h2><div class="reveal tb"><table class=""><thead><tr><th>Subset</th><th>Conditions</th><th>Fault modes</th><th>Train engines</th><th>Test engines</th><th>Windows</th></tr></thead><tbody><tr><td>FD001</td><td>1</td><td>1</td><td>100</td><td>100</td><td>17,731</td></tr><tr><td>FD002</td><td>6</td><td>1</td><td>260</td><td>259</td><td>46,219</td></tr><tr><td>FD003</td><td>1</td><td>2</td><td>100</td><td>100</td><td>21,820</td></tr><tr><td>FD004</td><td>6</td><td>2</td><td>249</td><td>248</td><td>54,028</td></tr></tbody></table></div><p class="foot reveal">Window counts match the paper exactly for FD001 and FD004. PHM 2008, the paper's third dataset, is not currently available from NASA.</p><div class="pg">4</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Method</div><h2 class="reveal">Preprocessing keeps the test set out of every decision</h2><div class="steps"><div class="step reveal"><em>1</em><b>Label</b><span>RUL capped at 130 (FD001), 150 (FD004), 125 (FD002, FD003)</span></div><div class="step reveal"><em>2</em><b>Inputs</b><span>3 settings + 14 sensors = 17 channels</span></div><div class="step reveal"><em>3</em><b>Split</b><span>80/20 by engine, the same for every model</span></div><div class="step reveal"><em>4</em><b>Scale</b><span>Min-max, fit on training engines only</span></div><div class="step reveal"><em>5</em><b>Window</b><span>30 cycles, stride 1, never across engines</span></div><div class="step reveal"><em>6</em><b>Test</b><span>Last window per engine, 17 short engines left padded</span></div></div><div class="pg">5</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Method</div><h2 class="reveal">Two branches: learned features and handcrafted trends</h2><svg class="reveal arch" viewBox="0 0 1680 600" width="1680" height="600" role="img"><defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+<rect x="0" y="120" width="230" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="115.0" y="181.0" text-anchor="middle" class="bt" fill="#000">Window</text><text x="115.0" y="219.0" text-anchor="middle" class="bs" fill="#000">30 x 17</text><line x1="230" y1="185" x2="285" y2="185" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="285" y="120" width="230" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="400.0" y="181.0" text-anchor="middle" class="bt" fill="#000">LSTM</text><text x="400.0" y="219.0" text-anchor="middle" class="bs" fill="#000">30 x 50</text><line x1="515" y1="185" x2="570" y2="185" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="570" y="120" width="230" height="130" fill="#ff3300" stroke="#ff3300" stroke-width="3"/><text x="685.0" y="181.0" text-anchor="middle" class="bt" fill="#fff">Attention</text><text x="685.0" y="219.0" text-anchor="middle" class="bs" fill="#fff">30 x 50</text><line x1="800" y1="185" x2="855" y2="185" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="855" y="120" width="200" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="955.0" y="181.0" text-anchor="middle" class="bt" fill="#000">Flatten</text><text x="955.0" y="219.0" text-anchor="middle" class="bs" fill="#000">1500</text><line x1="1055" y1="185" x2="1110" y2="185" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1110" y="120" width="190" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="1205.0" y="181.0" text-anchor="middle" class="bt" fill="#000">FC 50, 10</text><text x="1205.0" y="219.0" text-anchor="middle" class="bs" fill="#000">dropout</text>
+<rect x="1355" y="230" width="150" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="1430.0" y="291.0" text-anchor="middle" class="bt" fill="#000">Concat</text><text x="1430.0" y="329.0" text-anchor="middle" class="bs" fill="#000">20</text><line x1="1505" y1="295" x2="1540" y2="295" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1540" y="230" width="140" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="1610.0" y="291.0" text-anchor="middle" class="bt" fill="#000">RUL</text><text x="1610.0" y="329.0" text-anchor="middle" class="bs" fill="#000">1</text>
+<rect x="0" y="400" width="230" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="115.0" y="461.0" text-anchor="middle" class="bt" fill="#000">Window</text><text x="115.0" y="499.0" text-anchor="middle" class="bs" fill="#000">30 x 17</text><line x1="230" y1="465" x2="285" y2="465" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="285" y="400" width="520" height="130" fill="#ff3300" stroke="#ff3300" stroke-width="3"/><text x="545.0" y="461.0" text-anchor="middle" class="bt" fill="#fff">Mean + slope per channel</text><text x="545.0" y="499.0" text-anchor="middle" class="bs" fill="#fff">34 values</text><line x1="805" y1="465" x2="1110" y2="465" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<rect x="1110" y="400" width="190" height="130" fill="#fff" stroke="#000" stroke-width="3"/><text x="1205.0" y="461.0" text-anchor="middle" class="bt" fill="#000">FC 10</text><text x="1205.0" y="499.0" text-anchor="middle" class="bs" fill="#000">handcrafted</text><path d="M1300,465 L1330,465 L1330,330 L1352,330" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+<path d="M1300,185 L1330,185 L1330,260 L1352,260" fill="none" stroke="#000" stroke-width="3" marker-end="url(#a)"/>
+</svg><p class="foot reveal">The red blocks are the paper's two contributions. The ablation removes each one.</p><div class="pg">6</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Method</div><h2 class="reveal">Attention weighs every hidden unit across 30 time steps</h2><div class="eq reveal"><div><b>s = W<sup>T</sup> h + b</b><span>one 30 x 30 matrix, shared by all 50 hidden units</span></div>
+<div><b>a = softmax(s)</b><span>over time steps, so each unit's 30 weights sum to 1</span></div>
+<div><b>O = H &#8857; A</b><span>element-wise, then flattened to 1500 values</span></div></div>
+<p class="foot reveal">Eq. (4) alone is ambiguous about the softmax axis. The authors' code settles it: time steps.</p><div class="pg">7</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Method</div><h2 class="reveal">Six models, one training loop</h2><div class="reveal tb"><table class=""><thead><tr><th>Model</th><th>Head sees</th><th>Role</th><th>Parameters</th></tr></thead><tbody><tr><td><code>lstm_last</code></td><td>Last time step only</td><td>The paper's plain LSTM</td><td>16,871</td></tr><tr><td><code>lstm_flatten</code></td><td>All steps, no attention</td><td>Control added here</td><td>89,371</td></tr><tr><td><code>lstm_attention</code></td><td>All steps with attention</td><td>The paper's LSTM-Attention</td><td>90,301</td></tr><tr><td><code>lstm_fusion</code></td><td>Last step + handcrafted</td><td>The paper's LSTM+HF</td><td>17,231</td></tr><tr><td><code>lstm_attention_fusion</code></td><td>Attention + handcrafted</td><td>The paper's full model</td><td>90,661</td></tr><tr><td><code>cnn_lstm</code></td><td>Conv layer before LSTM</td><td>Context baseline</td><td>21,535</td></tr></tbody></table></div><p class="foot reveal" style="top:915px"><code>lstm_flatten</code> matches the attention model's size, so it tests attention rather than capacity.</p><div class="pg">8</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Evaluation</div><h2 class="reveal">Selection never touches the test set</h2><div class="two"><div class="col" style="width:760px"><ul class="reveal"><li>Early stopping on validation RMSE</li><li>Best checkpoint kept</li><li>5 seeds: mean and standard deviation</li><li>Test set used once, after training</li></ul></div>
+<div class="panel reveal" style="left:960px;top:330px;width:840px"><b>PHM score</b><p>d = predicted RUL - true RUL</p><p>Early: exp(-d/13) - 1</p><p>Late: exp(d/10) - 1</p><p class="n">Late errors cost more: a 20-cycle error costs 6.39 late and 3.66 early.</p></div></div><div class="pg">9</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Results</div><h2 class="reveal">The fusion models lead on every subset</h2><div class="reveal tb"><table class=""><thead><tr><th>Test RMSE</th><th>FD001</th><th>FD002</th><th>FD003</th><th>FD004</th></tr></thead><tbody><tr><td><code>lstm_last</code></td><td>15.87 <small>± 0.61</small></td><td>31.44 <small>± 0.71</small></td><td>16.18 <small>± 1.03</small></td><td>30.07 <small>± 0.71</small></td></tr><tr><td><code>lstm_flatten</code></td><td>16.59 <small>± 0.78</small></td><td>31.24 <small>± 0.93</small></td><td>17.05 <small>± 1.67</small></td><td>29.52 <small>± 1.32</small></td></tr><tr><td><code>lstm_attention</code></td><td>15.70 <small>± 0.29</small></td><td>35.72 <small>± 10.11</small></td><td>16.10 <small>± 1.06</small></td><td>28.96 <small>± 1.16</small></td></tr><tr><td><code>lstm_fusion</code></td><td><strong>15.02</strong> <small>± 0.29</small></td><td><strong>29.80</strong> <small>± 0.77</small></td><td>15.00 <small>± 0.34</small></td><td>28.73 <small>± 0.40</small></td></tr><tr><td><code>lstm_attention_fusion</code></td><td>15.28 <small>± 0.62</small></td><td>30.19 <small>± 0.46</small></td><td><strong>14.76</strong> <small>± 0.62</small></td><td><strong>28.32</strong> <small>± 1.27</small></td></tr><tr><td><code>cnn_lstm</code></td><td>15.58 <small>± 0.76</small></td><td>31.33 <small>± 0.68</small></td><td>16.62 <small>± 0.78</small></td><td>30.10 <small>± 0.63</small></td></tr></tbody></table></div><p class="foot reveal" style="top:915px">Official labels, 5 seeds, lower is better, best in red. One <code>lstm_attention</code> FD002 seed collapsed to a constant prediction and stays in the table.</p><div class="pg">10</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Results</div><h2 class="reveal">Fusion helps everywhere, attention alone does not</h2><div class="lg"><span><i style="background:#000000"></i>Attention</span><span><i style="background:#ff3300"></i>Fusion</span><span><i style="background:#c9c9c9"></i>Both</span></div><div class="chart reveal"><svg viewBox="0 0 1680 520" width="1680" height="520" role="img"><line x1="20" x2="1660" y1="331.2" y2="331.2" stroke="#000" stroke-width="2"/><rect x="102.0" y="331.2" width="78.0" height="9.4" fill="#000000"/><text x="141.0" y="372.5" text-anchor="middle" class="v">-0.17</text><rect x="186.0" y="331.2" width="78.0" height="47.0" fill="#ff3300"/><text x="225.0" y="410.2" text-anchor="middle" class="v">-0.85</text><rect x="270.0" y="331.2" width="78.0" height="32.4" fill="#c9c9c9"/><text x="309.0" y="395.6" text-anchor="middle" class="v">-0.59</text><text x="225.0" y="508" text-anchor="middle" class="c">FD001</text><rect x="512.0" y="94.6" width="78.0" height="236.6" fill="#000000"/><text x="551.0" y="82.6" text-anchor="middle" class="v">+4.28</text><rect x="596.0" y="331.2" width="78.0" height="91.2" fill="#ff3300"/><text x="635.0" y="454.4" text-anchor="middle" class="v">-1.65</text><rect x="680.0" y="331.2" width="78.0" height="69.5" fill="#c9c9c9"/><text x="719.0" y="432.7" text-anchor="middle" class="v">-1.26</text><text x="635.0" y="508" text-anchor="middle" class="c">FD002</text><rect x="922.0" y="331.2" width="78.0" height="4.5" fill="#000000"/><text x="961.0" y="367.7" text-anchor="middle" class="v">-0.08</text><rect x="1006.0" y="331.2" width="78.0" height="65.7" fill="#ff3300"/><text x="1045.0" y="428.9" text-anchor="middle" class="v">-1.19</text><rect x="1090.0" y="331.2" width="78.0" height="78.7" fill="#c9c9c9"/><text x="1129.0" y="441.8" text-anchor="middle" class="v">-1.42</text><text x="1045.0" y="508" text-anchor="middle" class="c">FD003</text><rect x="1332.0" y="331.2" width="78.0" height="61.9" fill="#000000"/><text x="1371.0" y="425.0" text-anchor="middle" class="v">-1.12</text><rect x="1416.0" y="331.2" width="78.0" height="74.5" fill="#ff3300"/><text x="1455.0" y="437.7" text-anchor="middle" class="v">-1.35</text><rect x="1500.0" y="331.2" width="78.0" height="97.0" fill="#c9c9c9"/><text x="1539.0" y="460.2" text-anchor="middle" class="v">-1.75</text><text x="1455.0" y="508" text-anchor="middle" class="c">FD004</text></svg></div><p class="foot reveal" style="top:960px">Change in RMSE against <code>lstm_last</code>, same seeds. Negative is better. The FD002 attention bar comes from one collapsed seed.</p><div class="pg">11</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Results</div><h2 class="reveal">Against a same-size model, attention is not reliably better</h2><div class="stats four"><div class="st reveal"><b>-0.89</b><span>FD001: better on 4 of 5 seeds</span></div><div class="st reveal"><b>+4.48</b><span>FD002: better on 2 of 5 seeds</span></div><div class="st reveal"><b>-0.95</b><span>FD003: better on 3 of 5 seeds</span></div><div class="st reveal"><b>-0.56</b><span>FD004: better on 2 of 5 seeds</span></div></div><p class="foot reveal">Change in RMSE, <code>lstm_attention</code> minus <code>lstm_flatten</code>. Negative favours attention. FD002 includes the collapsed seed.</p><div class="pg">12</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Paper</div><h2 class="reveal">Close to the paper in size, but not in model ordering</h2><div class="reveal tb"><table class=""><thead><tr><th>RMSE</th><th>FD001 paper</th><th>Official</th><th>Capped</th><th>FD004 paper</th><th>Official</th><th>Capped</th></tr></thead><tbody><tr><td>Plain LSTM</td><td>15.43</td><td>15.87</td><td>14.97</td><td>29.12</td><td>30.07</td><td>25.57</td></tr><tr><td>LSTM-Attention</td><td>15.27</td><td>15.70</td><td>14.81</td><td>28.04</td><td>28.96</td><td>24.41</td></tr><tr><td>LSTM+HF</td><td>14.81</td><td>15.02</td><td>14.14</td><td>27.66</td><td>28.73</td><td>24.32</td></tr><tr><td>Proposed</td><td>14.54</td><td>15.28</td><td>14.44</td><td>27.08</td><td>28.32</td><td>24.02</td></tr></tbody></table></div><p class="foot reveal">Paper values from Table IV. Official labels are <code>RUL_FD00x.txt</code> as given. Capped labels clip them to the training cap.</p><div class="pg">13</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Paper</div><h2 class="reveal">The paper and its published code disagree</h2><div class="reveal tb"><table class=""><thead><tr><th>Item</th><th>Paper</th><th>Authors' code</th></tr></thead><tbody><tr><td>Dropout</td><td>0.5</td><td>0.2</td></tr><tr><td>RUL cap</td><td>Not stated</td><td>130, 150</td></tr><tr><td>Test labels</td><td>Fig. 12 goes above the caps</td><td>Clipped to the cap</td></tr><tr><td>Model selection</td><td>Cross validation</td><td>No validation split, last epoch</td></tr></tbody></table></div><p class="foot reveal">Both label types are reported here. Which one the paper used cannot be determined: FD001 to FD003 fit capped labels better, FD004 fits official labels better.</p><div class="pg">14</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Sensitivity</div><h2 class="reveal">At dropout 0.2, the plain LSTM catches up</h2><div class="lg"><span><i style="background:#c9c9c9"></i>Dropout 0.5, paper</span><span><i style="background:#ff3300"></i>Dropout 0.2, authors' code</span></div><div class="pair reveal"><div><h3>FD001</h3><svg viewBox="0 0 820 470" width="820" height="470" role="img"><line x1="20" x2="800" y1="414.0" y2="414.0" stroke="#000" stroke-width="2"/><rect x="42.5" y="101.9" width="72.0" height="312.1" fill="#c9c9c9"/><text x="78.5" y="89.9" text-anchor="middle" class="v">15.87</text><rect x="120.5" y="120.2" width="72.0" height="293.8" fill="#ff3300"/><text x="156.5" y="108.2" text-anchor="middle" class="v">14.94</text><text x="117.5" y="458" text-anchor="middle" class="c">Plain</text><rect x="237.5" y="105.2" width="72.0" height="308.8" fill="#c9c9c9"/><text x="273.5" y="93.2" text-anchor="middle" class="v">15.70</text><rect x="315.5" y="111.3" width="72.0" height="302.7" fill="#ff3300"/><text x="351.5" y="99.3" text-anchor="middle" class="v">15.39</text><text x="312.5" y="458" text-anchor="middle" class="c">Attention</text><rect x="432.5" y="118.6" width="72.0" height="295.4" fill="#c9c9c9"/><text x="468.5" y="106.6" text-anchor="middle" class="v">15.02</text><rect x="510.5" y="124.7" width="72.0" height="289.3" fill="#ff3300"/><text x="546.5" y="112.7" text-anchor="middle" class="v">14.71</text><text x="507.5" y="458" text-anchor="middle" class="c">Fusion</text><rect x="627.5" y="113.4" width="72.0" height="300.6" fill="#c9c9c9"/><text x="663.5" y="101.4" text-anchor="middle" class="v">15.28</text><rect x="705.5" y="116.6" width="72.0" height="297.4" fill="#ff3300"/><text x="741.5" y="104.6" text-anchor="middle" class="v">15.12</text><text x="702.5" y="458" text-anchor="middle" class="c">Full</text></svg></div><div><h3>FD004</h3><svg viewBox="0 0 820 470" width="820" height="470" role="img"><line x1="20" x2="800" y1="414.0" y2="414.0" stroke="#000" stroke-width="2"/><rect x="42.5" y="100.9" width="72.0" height="313.1" fill="#c9c9c9"/><text x="78.5" y="88.9" text-anchor="middle" class="v">30.07</text><rect x="120.5" y="126.3" width="72.0" height="287.7" fill="#ff3300"/><text x="156.5" y="114.3" text-anchor="middle" class="v">27.63</text><text x="117.5" y="458" text-anchor="middle" class="c">Plain</text><rect x="237.5" y="112.5" width="72.0" height="301.5" fill="#c9c9c9"/><text x="273.5" y="100.5" text-anchor="middle" class="v">28.96</text><rect x="315.5" y="132.7" width="72.0" height="281.3" fill="#ff3300"/><text x="351.5" y="120.7" text-anchor="middle" class="v">27.02</text><text x="312.5" y="458" text-anchor="middle" class="c">Attention</text><rect x="432.5" y="114.9" width="72.0" height="299.1" fill="#c9c9c9"/><text x="468.5" y="102.9" text-anchor="middle" class="v">28.73</text><rect x="510.5" y="124.5" width="72.0" height="289.5" fill="#ff3300"/><text x="546.5" y="112.5" text-anchor="middle" class="v">27.80</text><text x="507.5" y="458" text-anchor="middle" class="c">Fusion</text><rect x="627.5" y="119.1" width="72.0" height="294.9" fill="#c9c9c9"/><text x="663.5" y="107.1" text-anchor="middle" class="v">28.32</text><rect x="705.5" y="124.1" width="72.0" height="289.9" fill="#ff3300"/><text x="741.5" y="112.1" text-anchor="middle" class="v">27.84</text><text x="702.5" y="458" text-anchor="middle" class="c">Full</text></svg></div></div><p class="foot reveal" style="top:970px">Test RMSE, official labels. The full model no longer beats the plain LSTM on either subset.</p><div class="pg">15</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Sensitivity</div><h2 class="reveal">Normalization beat every model change</h2><div class="lg"><span><i style="background:#c9c9c9"></i>Global min-max, as in the paper</span><span><i style="background:#ff3300"></i>Per operating condition</span></div><div class="chart reveal"><svg viewBox="0 0 1680 500" width="1680" height="500" role="img"><line x1="20" x2="1660" y1="444.0" y2="444.0" stroke="#000" stroke-width="2"/><rect x="144.0" y="108.6" width="78.0" height="335.4" fill="#c9c9c9"/><text x="183.0" y="96.6" text-anchor="middle" class="v">31.44</text><rect x="228.0" y="140.3" width="78.0" height="303.7" fill="#ff3300"/><text x="267.0" y="128.3" text-anchor="middle" class="v">28.47</text><text x="225.0" y="488" text-anchor="middle" class="c">FD002 plain</text><rect x="554.0" y="122.0" width="78.0" height="322.0" fill="#c9c9c9"/><text x="593.0" y="110.0" text-anchor="middle" class="v">30.19</text><rect x="638.0" y="152.6" width="78.0" height="291.4" fill="#ff3300"/><text x="677.0" y="140.6" text-anchor="middle" class="v">27.32</text><text x="635.0" y="488" text-anchor="middle" class="c">FD002 full</text><rect x="964.0" y="123.2" width="78.0" height="320.8" fill="#c9c9c9"/><text x="1003.0" y="111.2" text-anchor="middle" class="v">30.07</text><rect x="1048.0" y="150.0" width="78.0" height="294.0" fill="#ff3300"/><text x="1087.0" y="138.0" text-anchor="middle" class="v">27.56</text><text x="1045.0" y="488" text-anchor="middle" class="c">FD004 plain</text><rect x="1374.0" y="141.9" width="78.0" height="302.1" fill="#c9c9c9"/><text x="1413.0" y="129.9" text-anchor="middle" class="v">28.32</text><rect x="1458.0" y="177.2" width="78.0" height="266.8" fill="#ff3300"/><text x="1497.0" y="165.2" text-anchor="middle" class="v">25.01</text><text x="1455.0" y="488" text-anchor="middle" class="c">FD004 full</text></svg></div><p class="foot reveal" style="top:960px">Test RMSE, official labels. On FD004 the full model drops by 3.31, more than any architecture change here.</p><div class="pg">16</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Behaviour</div><h2 class="reveal">Predictions flatten at the cap, and most are late</h2><img class="fig reveal" style="left:120px;top:290px;height:680px" src="assets/scatter_FD004.png" alt="FD004 predicted against true RUL">
+<ul class="reveal" style="left:1000px;top:360px;width:800px"><li>Engines above the cap are always predicted too low</li><li>50.7% to 62.0% of predictions are late, depending on the subset</li><li>So the model does not lean towards safe, early predictions</li></ul><div class="pg">17</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Behaviour</div><h2 class="reveal">Tracking is good near failure, flat while healthy</h2><img class="fig reveal" style="left:120px;top:330px;width:1680px" src="assets/full_life_FD001.png" alt="Predictions across engine life on four FD001 test engines">
+<p class="foot reveal" style="top:830px">Four FD001 test engines, seed with the lowest validation RMSE. The dotted line is the capped true RUL.</p><div class="pg">18</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Behaviour</div><h2 class="reveal">Attention favours recent cycles, but that is not an explanation</h2><img class="fig reveal" style="left:120px;top:320px;width:1680px" src="assets/attention_FD004.png" alt="FD004 attention maps and mean weight per time step">
+<p class="foot reveal" style="top:850px">FD004: newest five steps average 0.0648, oldest five 0.0345. Columns are hidden units, not sensors, and the next dense layer can rescale any position.</p><div class="pg">19</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Limits</div><h2 class="reveal">What this study does not show</h2><div class="two"><div class="col" style="width:790px"><h3>Limitations</h3><ul class="reveal"><li>Five seeds and one split</li><li>Simulated data only</li><li>Dropout 0.2 tested on two subsets</li><li>FD004 main runs on a T4, others on a CPU</li></ul></div>
+<div class="col" style="left:1010px;width:790px"><h3>Deviations from the paper</h3><ul class="reveal"><li>80% of engines, early stopping</li><li>5 seeds rather than 10</li><li>Left padding, not spline resampling</li><li>PHM 2008 not evaluated</li></ul></div></div><div class="pg">20</div></section><section class="slide red"><div class="kick reveal" style="color:#fff">Conclusion</div><h2 class="reveal" style="color:#fff">The paper's ordering depends on its settings</h2>
+<ul class="reveal big"><li>Fusion lowered RMSE on all four subsets at dropout 0.5</li><li>Attention gave no consistent gain</li><li>At dropout 0.2 the plain LSTM caught up</li><li>Per-condition normalization had the largest effect</li></ul>
+<p class="foot reveal" style="color:#fff;top:900px">Next: tune dropout on validation per model, use several splits, add significance tests.</p><div class="pg" style="color:#fff">21</div></section><section class="slide "><div class="g"></div><div class="kick reveal">Sources</div><h2 class="reveal">References</h2><ol class="reveal refs"><li>Z. Chen, M. Wu, R. Zhao, F. Guretno, R. Yan, X. Li, "Machine Remaining Useful Life Prediction via an Attention-Based Deep Learning Approach," IEEE Trans. Ind. Electron., vol. 68, no. 3, pp. 2521-2531, 2021.</li>
+<li>A. Saxena, K. Goebel, D. Simon, N. Eklund, "Damage propagation modeling for aircraft engine run-to-failure simulation," Proc. Int. Conf. Prognostics and Health Management, 2008.</li>
+<li>Authors' code: github.com/ZhenghuaNTU/RUL-prediction-using-attention-based-deep-learning-approach</li>
+<li>NASA Prognostics Center of Excellence Data Set Repository, Turbofan Engine Degradation Simulation Data Set.</li></ol><div class="pg">22</div></section></main></div><script>
+class SlidePresentation{
+ constructor(){this.slides=[...document.querySelectorAll('.slide')];this.i=0;this.stage=document.getElementById('deckStage');
+  const s=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);this.stage.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`};s();addEventListener('resize',s);
+  if(location.search.includes('static'))document.body.classList.add('static');
+  addEventListener('keydown',e=>{if(e.target.isContentEditable)return;if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){e.preventDefault();this.show(this.i+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();this.show(this.i-1)}if(e.key==='Home')this.show(0);if(e.key==='End')this.show(this.slides.length-1)});
+  let x=0;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)this.show(this.i+(d<0?1:-1))});
+  let t=0;addEventListener('wheel',e=>{const n=Date.now();if(n-t<600)return;t=n;this.show(this.i+(e.deltaY>0?1:-1))},{passive:true});
+  addEventListener('hashchange',()=>this.fromHash());this.fromHash()}
+ fromHash(){this.show((parseInt(location.hash.slice(1))||1)-1)}
+ show(n){this.i=Math.max(0,Math.min(n,this.slides.length-1));this.slides.forEach((s,j)=>{s.classList.toggle('active',j===this.i);s.classList.toggle('visible',j===this.i)});history.replaceState(null,'','#'+(this.i+1))}
+}
+new SlidePresentation();
+const btn=document.getElementById('editToggle'),zone=document.querySelector('.edit-hotzone');let on=false,hide=null;
+const toggle=()=>{on=!on;btn.classList.toggle('active',on);document.querySelectorAll('.slide h1,.slide h2,.slide p,.slide li,.slide td,.slide th,.slide span,.slide b').forEach(n=>n.contentEditable=on);btn.textContent=on?'Editing':'Edit'};
+btn.onclick=toggle;zone.onclick=toggle;
+const later=()=>{hide=setTimeout(()=>{if(!on)btn.classList.remove('show')},400)};
+zone.onmouseenter=()=>{clearTimeout(hide);btn.classList.add('show')};zone.onmouseleave=later;btn.onmouseenter=()=>clearTimeout(hide);btn.onmouseleave=later;
+addEventListener('keydown',e=>{if((e.key==='e'||e.key==='E')&&!e.target.isContentEditable)toggle();if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!DOCTYPE html>'+document.documentElement.outerHTML],{type:'text/html'}));a.download='rul_attention_lstm.html';a.click()}});
+</script></body></html>

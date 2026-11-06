@@ -1,0 +1,25 @@
+{
+  "subset": "FD004",
+  "model": "lstm_fusion",
+  "seed": 43,
+  "tag": "main",
+  "device": "cuda",
+  "parameters": 17231,
+  "best_val_rmse": 23.577761687035103,
+  "best_epoch": 43,
+  "epochs_run": 58,
+  "train_seconds": 141.64268946647644,
+  "cap": 150.0,
+  "test": {
+    "uncapped": {
+      "rmse": 28.470898544514107,
+      "score": 7655.829743814342,
+      "mae": 22.422006168673114
+    },
+    "capped": {
+      "rmse": 24.111708795545656,
+      "score": 5412.114378435095,
+      "mae": 19.143780362221502
+    }
+  }
+}

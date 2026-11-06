@@ -1,0 +1,25 @@
+{
+  "subset": "FD004",
+  "model": "lstm_attention_fusion",
+  "seed": 43,
+  "tag": "dropout02",
+  "device": "cpu",
+  "parameters": 90661,
+  "best_val_rmse": 25.81557303892117,
+  "best_epoch": 27,
+  "epochs_run": 42,
+  "train_seconds": 234.3742949962616,
+  "cap": 150.0,
+  "test": {
+    "uncapped": {
+      "rmse": 28.951776672364975,
+      "score": 7325.3951702229315,
+      "mae": 23.074949368353813
+    },
+    "capped": {
+      "rmse": 24.702333458361487,
+      "score": 5265.623388798496,
+      "mae": 19.839462076464006
+    }
+  }
+}

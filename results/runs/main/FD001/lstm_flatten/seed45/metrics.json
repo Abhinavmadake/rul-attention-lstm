@@ -1,0 +1,25 @@
+{
+  "subset": "FD001",
+  "model": "lstm_flatten",
+  "seed": 45,
+  "tag": "main",
+  "device": "cpu",
+  "parameters": 89371,
+  "best_val_rmse": 16.46186456879448,
+  "best_epoch": 4,
+  "epochs_run": 19,
+  "train_seconds": 34.27890396118164,
+  "cap": 130.0,
+  "test": {
+    "uncapped": {
+      "rmse": 16.785425829643916,
+      "score": 435.18524573201677,
+      "mae": 13.915470905303955
+    },
+    "capped": {
+      "rmse": 15.901895320010166,
+      "score": 400.1842808742914,
+      "mae": 13.315470905303956
+    }
+  }
+}

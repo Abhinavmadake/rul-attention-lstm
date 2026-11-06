@@ -1,0 +1,50 @@
+{
+  "FD001": {
+    "late_share": 0.62,
+    "attention": {
+      "subset": "FD001",
+      "seed": 43,
+      "mean_weight_last_5_steps": 0.04734380170702934,
+      "mean_weight_first_5_steps": 0.03581193834543228,
+      "max_weight": 0.5168959498405457,
+      "share_of_weight_on_last_10_steps": 0.378836065530777,
+      "std_across_hidden_units_of_mean_weight": 0.0032025675754994154
+    }
+  },
+  "FD002": {
+    "late_share": 0.5073359073359074,
+    "attention": {
+      "subset": "FD002",
+      "seed": 45,
+      "mean_weight_last_5_steps": 0.06812883168458939,
+      "mean_weight_first_5_steps": 0.038071684539318085,
+      "max_weight": 0.9737796187400818,
+      "share_of_weight_on_last_10_steps": 0.4369312524795532,
+      "std_across_hidden_units_of_mean_weight": 0.006686289794743061
+    }
+  },
+  "FD003": {
+    "late_share": 0.614,
+    "attention": {
+      "subset": "FD003",
+      "seed": 43,
+      "mean_weight_last_5_steps": 0.04890171438455582,
+      "mean_weight_first_5_steps": 0.03365123271942139,
+      "max_weight": 0.4812093675136566,
+      "share_of_weight_on_last_10_steps": 0.3806208372116089,
+      "std_across_hidden_units_of_mean_weight": 0.006604116875678301
+    }
+  },
+  "FD004": {
+    "late_share": 0.6104838709677419,
+    "attention": {
+      "subset": "FD004",
+      "seed": 46,
+      "mean_weight_last_5_steps": 0.06479468196630478,
+      "mean_weight_first_5_steps": 0.03446799889206886,
+      "max_weight": 0.5099121332168579,
+      "share_of_weight_on_last_10_steps": 0.4537773132324219,
+      "std_across_hidden_units_of_mean_weight": 0.0018392024794593453
+    }
+  }
+}

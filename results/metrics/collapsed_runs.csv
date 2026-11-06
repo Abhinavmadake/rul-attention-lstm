@@ -1,0 +1,2 @@
+subset,model,seed,prediction std,val RMSE,test RMSE official,all seeds RMSE official,other seeds RMSE official,other seeds Score official,other seeds RMSE capped
+FD002,lstm_attention,42,0.0,41.76,53.79,35.72 ± 10.11,31.20 ± 0.51,26772.1 ± 6300.1,17.93 ± 0.84

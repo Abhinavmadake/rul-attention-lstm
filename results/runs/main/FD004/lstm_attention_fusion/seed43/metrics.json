@@ -1,0 +1,25 @@
+{
+  "subset": "FD004",
+  "model": "lstm_attention_fusion",
+  "seed": 43,
+  "tag": "main",
+  "device": "cuda",
+  "parameters": 90661,
+  "best_val_rmse": 23.041233190041048,
+  "best_epoch": 45,
+  "epochs_run": 60,
+  "train_seconds": 237.22883367538452,
+  "cap": 150.0,
+  "test": {
+    "uncapped": {
+      "rmse": 28.384003465430837,
+      "score": 7305.646946540144,
+      "mae": 22.980915946345174
+    },
+    "capped": {
+      "rmse": 23.860102011965367,
+      "score": 4113.943254912294,
+      "mae": 19.70021932355819
+    }
+  }
+}
